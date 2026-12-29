@@ -31,6 +31,7 @@ public sealed class AppServices
     public CleanupService Cleanup { get; } = new();
     public StartupManager Startup { get; }
     public SystemStats Stats { get; } = new();
+    public Updater Updates { get; } = new();
     public IReadOnlyList<IHealthCheck> HealthChecks { get; }
     public HealthFixer HealthFixer { get; }
     public AppConfig Config { get; private set; }
@@ -39,8 +40,7 @@ public sealed class AppServices
     {
         Config = AppConfig.Load(AppConfig.DefaultPath);
         Journal = new Journal(Journal.DefaultPath);
-        // NVIDIA driver profiles exist only where an NVIDIA driver is installed; everywhere else those tweaks are simply not offered.
-        var drs = NvApiDrs.DriverPresent() ? new NvApiDrs() : null;
+        var drs = OpenDrs();
         Reverter = new Reverter(Journal, Registry, Services, Power, Procs, Gpu, drs);
         Tweaks = new TweakEngine(Registry, Services, Power, Journal, Reverter);
         Heat = new HeatGuard(Power, Gpu, Procs, Journal, Reverter, () => Config);
@@ -64,12 +64,19 @@ public sealed class AppServices
         };
     }
 
+    /// <summary>NVIDIA driver profiles exist only where an NVIDIA driver is installed; everywhere else those tweaks are simply not offered.</summary>
+    internal static NvApiDrs? OpenDrs() => NvApiDrs.DriverPresent() ? new NvApiDrs() : null;
+
     public void SaveConfig() => Config.Save(AppConfig.DefaultPath);
 }
 
 public partial class App : Application
 {
+    // Setup knows these two mutex names (installer/FrameLift.iss): it waits until both are gone before it replaces the exe.
+    private const string MainMutexName = "FrameLift.SingleInstance";
+    private const string WatchdogMutexName = "FrameLift.Watchdog";
     private const string ShowEventName = "FrameLift.ShowWindow";
+    private const string QuitEventName = "FrameLift.Quit";
 
     public static AppServices Svc { get; private set; } = null!;
     public static TrayIcon? Tray { get; private set; }
@@ -77,7 +84,7 @@ public partial class App : Application
     public static bool Quitting { get; private set; }
 
     private Mutex? _single;
-    private EventWaitHandle? _showSignal;
+    private EventWaitHandle? _showSignal, _quitRequest;
     private readonly ManualResetEvent _quitSignal = new(false);
     private Process? _watchdog;
 
@@ -96,7 +103,13 @@ public partial class App : Application
             return;
         }
 
-        _single = new Mutex(true, "FrameLift.SingleInstance", out var first);
+        if (e.Args.Length == 1 && RunSetupCommand(e.Args[0]) is int code)
+        {
+            Shutdown(code);
+            return;
+        }
+
+        _single = new Mutex(true, MainMutexName, out var first);
         if (!first)
         {
             // Already running (probably in the tray): ask that copy to show its window, then leave quietly.
@@ -107,6 +120,7 @@ public partial class App : Application
         }
 
         Svc = new AppServices();
+        Svc.Updates.DeleteOldDownloads();
         // A crash or kill last time may have left Game Boost changes behind: undo them now.
         if (Svc.Journal.HasOwner(GameBoost.Owner)) Svc.Reverter.RevertOwner(GameBoost.Owner);
 
@@ -133,11 +147,14 @@ public partial class App : Application
     private void StartShowListener()
     {
         _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName);
+        _quitRequest = new EventWaitHandle(false, EventResetMode.AutoReset, QuitEventName);
         var t = new Thread(() =>
         {
-            // Wakes on a second launch (index 0) and ends when the app quits (index 1).
-            while (WaitHandle.WaitAny(new WaitHandle[] { _showSignal, _quitSignal }) == 0)
+            // Wakes on a second launch (index 0). Ends when the app quits (index 1) or Setup asks it to (index 2).
+            int woke;
+            while ((woke = WaitHandle.WaitAny(new WaitHandle[] { _showSignal, _quitSignal, _quitRequest })) == 0)
                 Dispatcher.BeginInvoke(() => (MainWindow as MainWindow)?.ShowFromTray());
+            if (woke == 2) Dispatcher.BeginInvoke(Quit);
         }) { IsBackground = true, Name = "FrameLift show listener" };
         t.Start();
     }
@@ -168,6 +185,33 @@ public partial class App : Application
         base.OnExit(e);
     }
 
+    /// <summary>One-off jobs Setup and the uninstaller hand to this exe. Returns the exit code, or null when it is a normal start.</summary>
+    private static int? RunSetupCommand(string arg)
+    {
+        try
+        {
+            switch (arg)
+            {
+                case "--quit":
+                    if (EventWaitHandle.TryOpenExisting(QuitEventName, out var h)) using (h) h.Set();
+                    return 0;
+                case "--autostart-on": Autostart.Set(true); return 0;
+                case "--autostart-off": Autostart.Set(false); return 0;
+                case "--undo-all":
+                    var reverter = new Reverter(new Journal(Journal.DefaultPath), new SystemRegistry(), new SystemServiceRunner(),
+                        new PowercfgPower(), new SystemProcessOps(), NvidiaGpuPower.ForRecovery(), AppServices.OpenDrs());
+                    reverter.RevertAll();
+                    return reverter.Failures.Count == 0 ? 0 : 1;
+                default: return null;
+            }
+        }
+        catch (Exception e)
+        {
+            Debug.WriteLine(arg + " failed: " + e);
+            return 1;
+        }
+    }
+
     private static Process? StartWatchdog()
     {
         var exe = Environment.ProcessPath;
@@ -181,6 +225,7 @@ public partial class App : Application
 
     private static void RunWatchdog(int parentPid, string journalPath)
     {
+        using var alive = new Mutex(false, WatchdogMutexName); // held open so Setup does not replace the exe in the middle of an undo
         try
         {
             using var parent = Process.GetProcessById(parentPid);

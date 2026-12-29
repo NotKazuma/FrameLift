@@ -47,15 +47,12 @@ Deleting junk files and cleaning RAM are not "changes" in this sense: cleaned ju
 
 ## Install
 
-Download the zip from [Releases](../../releases), then in an elevated PowerShell:
+1. Download **FrameLift-Setup** from [Releases](../../releases/latest) and run it.
+2. Windows SmartScreen will warn, because the installer is not code-signed. Choose **More info**, then **Run anyway**.
 
-```powershell
-.\install.ps1              # copies to C:\Program Files\FrameLift and adds a Start Menu shortcut
-.\install.ps1 -Autostart   # also starts it hidden in the tray at sign-in (no UAC prompt)
-.\install.ps1 -Uninstall   # removes it. Use "Undo all changes" first if you want tweaks reverted
-```
+It installs to `C:\Program Files\FrameLift`, adds a Start menu entry and can start FrameLift in the tray when you sign in. Uninstall it from Windows Settings like any other app; the uninstaller asks whether to undo your changes too. Settings in `%AppData%\FrameLift` are kept.
 
-Settings live in `%AppData%\FrameLift` and are kept on uninstall. If the latest release is older than 0.3.0, build from source to get the pages above.
+**Updates** arrive in the app. Once a day FrameLift asks GitHub whether a newer version exists, and the version button in the sidebar turns red when there is one. Nothing is downloaded until you press **Update**, and the installer only runs if it matches the checksum GitHub lists for it. You can turn the daily check off on the Updates page.
 
 ## Build from source
 
@@ -64,10 +61,12 @@ Needs the .NET 10 SDK.
 ```powershell
 dotnet build
 dotnet test           # a few tests use the GPU (or Windows' software renderer)
-.\publish.ps1         # builds the self-contained dist\FrameLift.exe
+.\publish.ps1         # builds dist\FrameLift.exe and the installer (-ExeOnly skips the installer)
 ```
 
-Layout: `src/FrameLift/Core` (journal, tweaks, boost, heat guard, game settings, health, cleanup), `src/FrameLift/Scaler` (capture, motion estimation, overlay), `src/FrameLift` (WPF window and tray), `tests/FrameLift.Tests`.
+To release: raise `<Version>` in `FrameLift.csproj`, add a section to `CHANGELOG.md`, push, then push a matching tag such as `v0.3.1`. GitHub Actions tests it, builds the installer, tries it on a clean machine and publishes the release.
+
+Layout: `src/FrameLift/Core` (journal, tweaks, boost, heat guard, game settings, health, cleanup), `src/FrameLift/Scaler` (capture, motion estimation, overlay), `src/FrameLift` (WPF window and tray), `installer` (Inno Setup script), `tests/FrameLift.Tests`.
 
 ## Known limits
 
@@ -76,7 +75,7 @@ Layout: `src/FrameLift/Core` (journal, tweaks, boost, heat guard, game settings,
 - Scaler overlays and edited game files may be disliked by some anti-cheat systems. Use both with care in online games.
 - **It does not cool your PC.** Heat protection prevents a throttle or shutdown; it cannot fix dust, dried thermal paste or a weak fan.
 - GPU power and clock limits work only on NVIDIA cards that allow them. Many laptop GPUs refuse both, and FrameLift then skips them.
-- The exe is unsigned, so SmartScreen will warn. The hardware-monitor driver can be flagged by some antivirus tools.
+- The exe and installer are unsigned, so SmartScreen will warn. The hardware-monitor driver can be flagged by some antivirus tools.
 
 ## Related
 

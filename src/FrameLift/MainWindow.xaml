@@ -32,8 +32,11 @@
                             <TextBlock x:Name="SidebarDetail" Text="Nothing changed on your PC" Style="{StaticResource MutedText}" FontSize="14"/>
                         </StackPanel>
                     </Border>
+                    <Button x:Name="VersionButton" Content="Version" Style="{StaticResource GhostButton}" Margin="0,8,0,0" Padding="12,5"
+                            FontSize="13" HorizontalAlignment="Stretch" Click="Version_Click" AutomationProperties.AutomationId="VersionButton"/>
                 </StackPanel>
 
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
                 <StackPanel>
                     <RadioButton x:Name="NavDash" Style="{StaticResource NavButton}" Tag="&#xE80F;" Content="Dashboard" IsChecked="True" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavHealth" AutomationProperties.AutomationId="NavHealth" Style="{StaticResource NavButton}" Tag="&#xE95E;" Content="Health" Checked="Nav_Checked"/>
@@ -45,7 +48,10 @@
                     <RadioButton x:Name="NavScaler" Style="{StaticResource NavButton}" Tag="&#xE7F4;" Content="Scaler" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavStartup" Style="{StaticResource NavButton}" Tag="&#xE7E8;" Content="Startup apps" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavSettings" Style="{StaticResource NavButton}" Tag="&#xE777;" Content="Safety &amp; undo" Checked="Nav_Checked"/>
+                    <!-- Opened by the version button below; it only needs to be part of this radio group. -->
+                    <RadioButton x:Name="NavUpdates" Visibility="Collapsed" Checked="Nav_Checked"/>
                 </StackPanel>
+                </ScrollViewer>
             </DockPanel>
         </Border>
 
@@ -356,6 +362,50 @@
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="StartupHost"/></ScrollViewer>
             </DockPanel>
+
+            <!-- Updates -->
+            <ScrollViewer x:Name="PageUpdates" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Updates" Style="{StaticResource H1}"/>
+                    <TextBlock Text="New versions come from FrameLift's GitHub page and are checked before they run." Style="{StaticResource MutedText}" Margin="0,4,0,20"/>
+
+                    <Border Style="{StaticResource CardBox}" Padding="22">
+                        <StackPanel>
+                            <TextBlock x:Name="UpdateTitle" Text="FrameLift" Style="{StaticResource H2}"/>
+                            <TextBlock x:Name="UpdateStatus" Text="Not checked yet." Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <ProgressBar x:Name="UpdateBar" Style="{StaticResource Gauge}" Margin="0,12,0,0" Visibility="Collapsed"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                                <Button x:Name="UpdateButton" Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Visibility="Collapsed" Click="Update_Click"/>
+                                <Button x:Name="UpdateCheckButton" Content="Check for updates" Style="{StaticResource GhostButton}" Click="UpdateCheck_Click"/>
+                            </StackPanel>
+                            <TextBlock x:Name="UpdateHint" Text="FrameLift stops Boost, closes, updates and opens again. Your settings and changes stay as they are."
+                                       Style="{StaticResource MutedText}" Margin="0,10,0,0" TextWrapping="Wrap" Visibility="Collapsed"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="NotesCard" Style="{StaticResource CardBox}" Padding="22" Margin="0,12,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="What is new" Style="{StaticResource H2}"/>
+                            <TextBlock x:Name="NotesText" Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBox}" Padding="22" Margin="0,12,0,0">
+                        <StackPanel>
+                            <TextBlock Text="App options" Style="{StaticResource H2}"/>
+                            <Grid Margin="0,14,0,0">
+                                <TextBlock Text="Look for updates once a day" Margin="0,0,60,0"/>
+                                <CheckBox x:Name="OptUpdates" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="OptUpdates_Click"/>
+                            </Grid>
+                            <Grid Margin="0,14,0,0">
+                                <TextBlock Text="Start FrameLift in the tray when I sign in" Margin="0,0,60,0"/>
+                                <CheckBox x:Name="OptAutostart" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="OptAutostart_Click"/>
+                            </Grid>
+                            <TextBlock x:Name="AutostartText" Text="Starts without a Windows permission prompt." Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
 
             <!-- Safety -->
             <ScrollViewer x:Name="PageSettings" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">

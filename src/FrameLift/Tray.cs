@@ -28,6 +28,7 @@ public sealed class TrayIcon : IDisposable
         menu.Items.AddRange(new WinForms.ToolStripItem[] { openItem, _boostItem, new WinForms.ToolStripSeparator(), quitItem });
 
         _icon = new WinForms.NotifyIcon { Icon = _idle, Text = "FrameLift", ContextMenuStrip = menu, Visible = true };
+        _icon.BalloonTipClicked += (_, _) => open();
         _icon.MouseClick += (_, e) => { if (e.Button == WinForms.MouseButtons.Left) open(); };
     }
 
@@ -51,6 +52,10 @@ public sealed class TrayIcon : IDisposable
         _icon.ShowBalloonTip(4000, "FrameLift is still running",
             "It keeps watching for games from the tray. Right-click the icon to quit.", WinForms.ToolTipIcon.Info);
     }
+
+    /// <summary>Clicking the balloon opens the window, where the red version button leads to the update.</summary>
+    public void ShowUpdateHint(Version version) =>
+        _icon.ShowBalloonTip(4000, $"FrameLift {version} is out", "Open FrameLift to see what is new and update.", WinForms.ToolTipIcon.Info);
 
     public void Dispose()
     {

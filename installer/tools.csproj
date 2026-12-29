@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Never built. Restoring it fetches the pinned Inno Setup compiler, so every machine makes the same installer. -->
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup>
+  <ItemGroup><PackageDownload Include="Tools.InnoSetup" Version="[6.7.3]" /></ItemGroup>
+</Project>

@@ -124,6 +124,7 @@ public partial class MainWindow : Window
         BuildStartup();
         RefreshUndoText();
         UpdateBoostUi();
+        InitUpdates();
         _loading = false;
 
         _timer.Tick += OnTick;
@@ -156,6 +157,7 @@ public partial class MainWindow : Window
         PageScaler.Visibility = NavScaler.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NavScaler.IsChecked == true) BuildScalerPage();
         PageStartup.Visibility = NavStartup.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PageUpdates.Visibility = NavUpdates.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = NavSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NavGames.IsChecked == true) { _openGame = null; BuildGames(); }
         if (NavStartup.IsChecked == true) BuildStartup();

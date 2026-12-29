@@ -22,6 +22,8 @@ public sealed class AppConfig
     public bool RestorePointOffered { get; set; }
     /// <summary>The "still running in the tray" balloon is shown only the first time the window is hidden.</summary>
     public bool TrayHintShown { get; set; }
+    /// <summary>Ask GitHub once a day whether a newer FrameLift is out. Nothing is downloaded until the user presses Update.</summary>
+    public bool CheckForUpdates { get; set; } = true;
 
     // While boosting, free standby RAM again when it is large and free RAM is low (from StutterFix).
     public int StandbyThresholdMb { get; set; } = 1024;

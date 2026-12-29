@@ -105,12 +105,12 @@
             <Setter Property="FontFamily" Value="{StaticResource DisplayFont}"/>
             <Setter Property="FontSize" Value="16.5"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Margin" Value="0,1"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Grid>
-                            <Border x:Name="bd" CornerRadius="4" Padding="16,11" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
+                            <Border x:Name="bd" CornerRadius="4" Padding="16,8" Background="Transparent" BorderThickness="1" BorderBrush="Transparent">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock x:Name="ic" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
                                                FontFamily="Segoe MDL2 Assets" FontSize="16" Foreground="{TemplateBinding Foreground}"
