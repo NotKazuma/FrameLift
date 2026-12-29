@@ -227,6 +227,25 @@ public sealed class SystemProcessOps : IProcessOps
         NativeMethods.NtResumeProcess(p.Handle);
     }
 
+    public void SetHighQos(int pid)
+    {
+        var h = NativeMethods.OpenProcess(NativeMethods.PROCESS_SET_INFORMATION, false, pid);
+        if (h == IntPtr.Zero) return;
+        try
+        {
+            // Microsoft's documented opt-out: the execution-speed bit is controlled by us (ControlMask) and switched off (StateMask 0).
+            var s = new NativeMethods.PROCESS_POWER_THROTTLING_STATE
+            {
+                Version = 1,
+                ControlMask = NativeMethods.PROCESS_POWER_THROTTLING_EXECUTION_SPEED,
+                StateMask = 0,
+            };
+            NativeMethods.SetProcessInformation(h, NativeMethods.ProcessPowerThrottling, ref s,
+                System.Runtime.InteropServices.Marshal.SizeOf<NativeMethods.PROCESS_POWER_THROTTLING_STATE>());
+        }
+        finally { NativeMethods.CloseHandle(h); }
+    }
+
     public void SetEcoQos(int pid, bool on)
     {
         var h = NativeMethods.OpenProcess(NativeMethods.PROCESS_SET_INFORMATION, false, pid);

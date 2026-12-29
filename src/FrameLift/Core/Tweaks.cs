@@ -11,7 +11,14 @@ public sealed record PowerChange(Guid Template) : Change;
 public sealed record PowerSettingChange(PowerTarget Target) : Change;
 
 public sealed record TweakDef(
-    string Id, string Category, string Title, string Description, Risk Risk, bool NeedsSignOut, params Change[] Changes);
+    string Id, string Category, string Title, string Description, Risk Risk, bool NeedsSignOut, params Change[] Changes)
+{
+    /// <summary>How well the effect is backed, in a few words, shown next to the tweak. Empty when it needs no caveat.</summary>
+    public string Evidence { get; init; } = "";
+    /// <summary>Lowest Windows build the tweak does anything on (22000 = Windows 11). 0 = any.</summary>
+    public int MinBuild { get; init; }
+    public bool IsAvailable(int build) => build >= MinBuild;
+}
 
 public static class TweakCatalog
 {
@@ -51,6 +58,31 @@ public static class TweakCatalog
             "Stops Xbox Game Bar from recording in the background, which costs FPS on weak PCs.", Risk.Low, false,
             new RegChange(@"HKCU\System\GameConfigStore", "GameDVR_Enabled", "DWord", "0"),
             new RegChange(@"HKCU\Software\Microsoft\Windows\CurrentVersion\GameDVR", "AppCaptureEnabled", "DWord", "0")),
+        new("game-mouse-accel", "Gaming", "Turn off pointer acceleration",
+            "Mouse movement matches your hand exactly, which makes aiming more consistent.", Risk.Low, true,
+            new RegChange(@"HKCU\Control Panel\Mouse", "MouseSpeed", "String", "0"),
+            new RegChange(@"HKCU\Control Panel\Mouse", "MouseThreshold1", "String", "0"),
+            new RegChange(@"HKCU\Control Panel\Mouse", "MouseThreshold2", "String", "0")),
+        new("game-fso", "Gaming", "Turn off fullscreen optimizations",
+            "Makes games use true exclusive fullscreen instead of Windows' borderless hybrid. Can lower input lag; a few games prefer it on, so undo it if one misbehaves.", Risk.Medium, false,
+            new RegChange(@"HKCU\System\GameConfigStore", "GameDVR_FSEBehaviorMode", "DWord", "2"),
+            new RegChange(@"HKCU\System\GameConfigStore", "GameDVR_HonorUserFSEBehaviorMode", "DWord", "1")),
+        new("game-mmcss", "Gaming", "Give games a higher scheduling priority",
+            "Tells the Windows multimedia scheduler to favour the \"Games\" task for CPU and GPU time over background media work.", Risk.Low, false,
+            new RegChange(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "GPU Priority", "DWord", "8"),
+            new RegChange(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "Priority", "DWord", "6"),
+            new RegChange(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile\Tasks\Games", "Scheduling Category", "String", "High")),
+        new("game-net-throttle", "Gaming", "Stop network throttling",
+            "Windows limits network packet rate while multimedia is playing. This removes the limit, which can steady ping in online games.", Risk.Low, false,
+            new RegChange(@"HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "NetworkThrottlingIndex", "DWord", "4294967295")),
+        new("adv-hags", "Advanced", "Hardware GPU scheduling (HAGS)",
+            "Lets the graphics card manage its own work queue, which can smooth frame pacing. Needs a recent NVIDIA/AMD driver and a restart. Gains are small (a few percent at most), and a few games stutter with it, so undo it if one does.", Risk.Medium, false,
+            new RegChange(@"HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "HwSchMode", "DWord", "2"))
+            { Evidence = "Feature documented by Microsoft; setting and gains from community testing" },
+        new("adv-timer", "Advanced", "Honour high-resolution timers in the background (Windows 11)",
+            "Windows 11 stops honouring a game's request for a precise timer once its window is hidden. This restores the old behaviour, which helps some games and capture tools. Does nothing on Windows 10.", Risk.Medium, true,
+            new RegChange(@"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\kernel", "GlobalTimerResolutionRequests", "DWord", "1"))
+            { Evidence = "Behaviour documented by Microsoft; the setting is community-sourced", MinBuild = 22000 },
         new("power-high", "Gaming", "High Performance power plan",
             "Keeps the CPU from down-clocking mid game. Runs hotter, so watch temperatures on a laptop.", Risk.Low, false,
             new PowerChange(HighPerformance)),

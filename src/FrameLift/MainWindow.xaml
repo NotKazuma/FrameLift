@@ -1,4 +1,4 @@
-<Window x:Class="FrameLift.MainWindow"
+﻿<Window x:Class="FrameLift.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="FrameLift" Icon="app.ico" Width="1020" Height="680" MinWidth="860" MinHeight="560"
@@ -14,21 +14,22 @@
         <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
             <DockPanel Margin="16,22,16,16">
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,26">
-                    <Border Width="38" Height="38" CornerRadius="11" Background="{StaticResource AccentGradient}">
+                    <Border Width="38" Height="38" CornerRadius="3" Background="{StaticResource AccentGradient}"
+                            BorderBrush="{StaticResource AccentEdge}" BorderThickness="1" Effect="{StaticResource RedGlow}">
                         <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="White"
                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="FrameLift" FontSize="16" FontWeight="SemiBold"/>
-                        <TextBlock Text="Faster games, safely" Style="{StaticResource MutedText}" FontSize="11.5"/>
+                        <TextBlock Text="FRAMELIFT" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="Bold"/>
+                        <TextBlock Text="Faster games, safely" Style="{StaticResource MutedText}" FontSize="14"/>
                     </StackPanel>
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Bottom">
-                    <Border Background="{StaticResource Card}" CornerRadius="10" Padding="12,10">
+                    <Border Style="{StaticResource CardBox}" Padding="12,10">
                         <StackPanel>
-                            <TextBlock x:Name="SidebarStatus" Text="Boost is off" FontWeight="SemiBold" FontSize="13"/>
-                            <TextBlock x:Name="SidebarDetail" Text="Nothing changed on your PC" Style="{StaticResource MutedText}" FontSize="11.5"/>
+                            <TextBlock x:Name="SidebarStatus" Text="Boost is off" FontWeight="SemiBold" FontSize="14"/>
+                            <TextBlock x:Name="SidebarDetail" Text="Nothing changed on your PC" Style="{StaticResource MutedText}" FontSize="14"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -38,15 +39,52 @@
                     <RadioButton x:Name="NavHealth" AutomationProperties.AutomationId="NavHealth" Style="{StaticResource NavButton}" Tag="&#xE95E;" Content="Health" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavProfiles" Style="{StaticResource NavButton}" Tag="&#xE9D9;" Content="Profiles" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavCleanup" Style="{StaticResource NavButton}" Tag="&#xE74D;" Content="Cleanup" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavMemory" Style="{StaticResource NavButton}" Tag="&#xE950;" Content="Memory" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavTweaks" Style="{StaticResource NavButton}" Tag="&#xE713;" Content="Tweaks" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavGames" Style="{StaticResource NavButton}" Tag="&#xE7FC;" Content="Games" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavScaler" Style="{StaticResource NavButton}" Tag="&#xE7F4;" Content="Scaler" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavStartup" Style="{StaticResource NavButton}" Tag="&#xE7E8;" Content="Startup apps" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavSettings" Style="{StaticResource NavButton}" Tag="&#xE777;" Content="Safety &amp; undo" Checked="Nav_Checked"/>
                 </StackPanel>
             </DockPanel>
         </Border>
 
+        <!-- Right side: always-visible status bar on top, pages below -->
+        <Grid Grid.Column="1">
+        <Border x:Name="StatusBar" Style="{StaticResource CardBox}" VerticalAlignment="Top" Margin="34,18,34,0" Padding="16,9">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="StatusLed" Width="10" Height="10" Fill="#3A3A44" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusState" Text="BOOST OFF" FontFamily="{StaticResource DisplayFont}" FontWeight="SemiBold"
+                               FontSize="13" Margin="9,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="26,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="CPU" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusCpu" Text="--" FontFamily="{StaticResource DisplayFont}" FontSize="15" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="22,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="GPU" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusGpu" Text="--" FontFamily="{StaticResource DisplayFont}" FontSize="15" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="22,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="RAM" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusRam" Text="--" FontFamily="{StaticResource DisplayFont}" FontSize="15" Margin="7,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="22,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="FPS" Style="{StaticResource MutedText}" FontSize="12.5" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="StatusFps" Text="--" FontFamily="{StaticResource DisplayFont}" FontSize="15" Margin="7,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                </StackPanel>
+                <TextBlock x:Name="StatusApp" Grid.Column="5" HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Style="{StaticResource MutedText}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Text="Nothing boosted"/>
+            </Grid>
+        </Border>
+
         <!-- Pages -->
-        <Grid Grid.Column="1" Margin="34,28,34,24">
+        <Grid Margin="34,92,34,24">
 
             <!-- Dashboard -->
             <ScrollViewer x:Name="PageDash" VerticalScrollBarVisibility="Auto">
@@ -62,16 +100,29 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="HeroTitle" Text="Game Boost is off" FontSize="22" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="HeroText" Style="{StaticResource MutedText}" Margin="0,6,24,0" FontSize="13"/>
+                                <TextBlock x:Name="HeroText" Style="{StaticResource MutedText}" Margin="0,6,24,0" FontSize="14"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
                                     <CheckBox x:Name="AutoBoostCheck" Style="{StaticResource Switch}"
                                               Checked="AutoBoost_Changed" Unchecked="AutoBoost_Changed"/>
                                     <TextBlock Text="Start automatically when a game goes fullscreen" Style="{StaticResource MutedText}"
                                                VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 </StackPanel>
+                                <TextBlock Text="Boost a specific app (leave empty for a general boost)" Style="{StaticResource MutedText}" Margin="0,16,0,6"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <ComboBox x:Name="AppPicker" Style="{StaticResource DarkCombo}" Width="250" Height="32" VerticalContentAlignment="Center"
+                                              AutomationProperties.AutomationId="AppPicker" DropDownOpened="AppPicker_Opened" SelectionChanged="AppPicker_Changed"/>
+                                    <Button x:Name="PinButton" Content="Always boost" Style="{StaticResource GhostButton}"
+                                            Height="32" Margin="10,0,0,0" Padding="14,0" Click="Pin_Click"/>
+                                </StackPanel>
+                                <TextBlock x:Name="PinnedText" Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="14"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button x:Name="GpuButton" Content="Run on NVIDIA GPU" Style="{StaticResource GhostButton}"
+                                            Height="32" Padding="14,0" Click="Gpu_Click"/>
+                                    <TextBlock x:Name="GpuText" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="14"/>
+                                </StackPanel>
                             </StackPanel>
                             <Button x:Name="BoostButton" Grid.Column="1" Content="Start Boost" Style="{StaticResource PrimaryButton}"
-                                    Width="160" Height="52" FontSize="15" Click="Boost_Click" VerticalAlignment="Center"/>
+                                    Width="190" Height="70" FontSize="19" Click="Boost_Click" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
 
@@ -88,7 +139,9 @@
                                 <TextBlock Text="Memory" Style="{StaticResource MutedText}"/>
                                 <TextBlock x:Name="RamText" Text="0%" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,10"/>
                                 <ProgressBar x:Name="RamBar" Style="{StaticResource Gauge}"/>
-                                <TextBlock x:Name="RamDetail" Style="{StaticResource MutedText}" Margin="0,8,0,0" FontSize="11.5"/>
+                                <TextBlock x:Name="RamDetail" Style="{StaticResource MutedText}" Margin="0,8,0,0" FontSize="14"/>
+                                <Button x:Name="DashCleanRam" Content="Clean RAM" Style="{StaticResource GhostButton}" HorizontalAlignment="Left"
+                                        Margin="0,10,0,0" Padding="14,4" FontSize="14" Click="CleanRam_Click"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource CardBox}" Margin="6,0,0,0">
@@ -96,7 +149,7 @@
                                 <TextBlock Text="System drive" Style="{StaticResource MutedText}"/>
                                 <TextBlock x:Name="DiskText" Text="0%" FontSize="28" FontWeight="SemiBold" Margin="0,2,0,10"/>
                                 <ProgressBar x:Name="DiskBar" Style="{StaticResource Gauge}"/>
-                                <TextBlock x:Name="DiskDetail" Style="{StaticResource MutedText}" Margin="0,8,0,0" FontSize="11.5"/>
+                                <TextBlock x:Name="DiskDetail" Style="{StaticResource MutedText}" Margin="0,8,0,0" FontSize="14"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
@@ -117,7 +170,7 @@
                                     </StackPanel>
                                 </Grid>
                                 <TextBlock x:Name="HeatTitle" Text="Heat protection" FontSize="13" FontWeight="SemiBold" Margin="0,12,0,0"/>
-                                <TextBlock x:Name="HeatText" Style="{StaticResource MutedText}" FontSize="11.5" Margin="0,2,0,0"/>
+                                <TextBlock x:Name="HeatText" Style="{StaticResource MutedText}" FontSize="13" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Grid.Column="1" Style="{StaticResource CardBox}" Margin="6,0,0,0">
@@ -165,14 +218,38 @@
             <DockPanel x:Name="PageCleanup" Visibility="Collapsed">
                 <StackPanel DockPanel.Dock="Top">
                     <TextBlock Text="Cleanup" Style="{StaticResource H1}"/>
-                    <TextBlock Text="Removes junk files. Files in use are skipped, and nothing outside these folders is touched." Style="{StaticResource MutedText}" Margin="0,4,0,16"/>
+                    <TextBlock Text="Junk files are removed only from known cache and temp folders; files in use are skipped. Big files finds what takes the space on any drive, and only ever moves a file to the Recycle Bin." Style="{StaticResource MutedText}" Margin="0,4,0,12" TextWrapping="Wrap"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <RadioButton x:Name="CleanTabJunk" Style="{StaticResource PillTab}" Content="Junk files" GroupName="CleanTabs" Checked="CleanTab_Checked"/>
+                        <RadioButton x:Name="CleanTabSpace" Style="{StaticResource PillTab}" Content="Big files &amp; folders" GroupName="CleanTabs" Checked="CleanTab_Checked" Margin="8,0,0,0"/>
+                    </StackPanel>
                 </StackPanel>
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,16,0,0">
+                <StackPanel x:Name="CleanBar" DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,16,0,0">
                     <Button x:Name="ScanButton" Content="Scan" Style="{StaticResource GhostButton}" Click="Scan_Click" Width="110"/>
                     <Button x:Name="CleanButton" Content="Clean selected" Style="{StaticResource PrimaryButton}" Click="Clean_Click" Margin="10,0,0,0"/>
                     <TextBlock x:Name="CleanStatus" VerticalAlignment="Center" Margin="16,0,0,0" Style="{StaticResource MutedText}"/>
                 </StackPanel>
-                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="CleanupHost"/></ScrollViewer>
+                <ScrollViewer x:Name="CleanupScroll" VerticalScrollBarVisibility="Auto"><StackPanel x:Name="CleanupHost"/></ScrollViewer>
+                <ScrollViewer x:Name="SpaceScroll" VerticalScrollBarVisibility="Auto" Visibility="Collapsed"><StackPanel x:Name="SpaceHost"/></ScrollViewer>
+            </DockPanel>
+
+            <!-- Memory -->
+            <DockPanel x:Name="PageMemory" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Memory" Style="{StaticResource H1}"/>
+                    <TextBlock Text="See what is using your RAM, give it back, or ask an app to close. Nothing is ever force-killed." Style="{StaticResource MutedText}" Margin="0,4,0,16"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="CleanRamButton" Content="Clean RAM" Style="{StaticResource PrimaryButton}" Click="CleanRam_Click"/>
+                        <Button x:Name="DeepCleanButton" Content="Deep clean" Style="{StaticResource PrimaryButton}" Click="CleanRam_Click" Tag="deep" Margin="10,0,0,0"/>
+                        <Button Content="Refresh" Style="{StaticResource GhostButton}" Click="MemRefresh_Click" Margin="10,0,0,0"/>
+                        <TextBlock x:Name="MemStatus" VerticalAlignment="Center" Margin="16,0,0,0" Style="{StaticResource MutedText}" TextWrapping="Wrap" MaxWidth="520"/>
+                    </StackPanel>
+                    <TextBlock Text="Clean RAM trims apps back to what they need and empties the cache. Deep clean also writes changed memory to disk first, so all of it can be freed (takes a few seconds, more on a hard drive). Both help most just before a game; apps take memory back as they need it."
+                               Style="{StaticResource MutedText}" FontSize="13" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="MemoryHost"/></ScrollViewer>
             </DockPanel>
 
             <!-- Tweaks -->
@@ -183,6 +260,92 @@
                     <WrapPanel x:Name="TweakTabs" Margin="0,0,0,14"/>
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="TweaksHost"/></ScrollViewer>
+            </DockPanel>
+
+            <!-- Games -->
+            <DockPanel x:Name="PageGames" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Game settings" Style="{StaticResource H1}"/>
+                    <TextBlock Text="Your installed games. Red-edged covers have settings FrameLift found and can change. Every change is backed up first and undone exactly."
+                               Style="{StaticResource MutedText}" Margin="0,4,0,14"/>
+                    <Border x:Name="GameSearchBar" Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                            CornerRadius="12" Padding="14,0" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="15" Foreground="{StaticResource Muted}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBox x:Name="GameSearch" Grid.Column="1" Background="Transparent" BorderThickness="0" Foreground="{StaticResource Text}"
+                                     CaretBrush="{StaticResource Text}" FontSize="14" Padding="0,12" FontFamily="{StaticResource UiFont}"
+                                     TextChanged="GameSearch_TextChanged"/>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="GamesHost"/></ScrollViewer>
+            </DockPanel>
+
+            <!-- Scaler -->
+            <DockPanel x:Name="PageScaler" Visibility="Collapsed">
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="Scaler" Style="{StaticResource H1}"/>
+                    <TextBlock Text="Builds extra frames so a game looks smoother, and can scale the picture up to fill the screen. It captures the game's window and shows the result on top of it. Works with games in a window or borderless window."
+                               Style="{StaticResource MutedText}" Margin="0,4,0,14" TextWrapping="Wrap"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="ScalerButton" Content="Start scaler" Style="{StaticResource PrimaryButton}" Click="Scaler_Click" MinWidth="170"/>
+                        <TextBlock x:Name="ScalerStatus" VerticalAlignment="Center" Margin="16,0,0,0" Style="{StaticResource MutedText}" TextWrapping="Wrap" MaxWidth="600"/>
+                    </StackPanel>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <Border Style="{StaticResource CardBox}" Padding="22">
+                            <StackPanel>
+                                <TextBlock Text="Game" Style="{StaticResource H2}"/>
+                                <TextBlock Text="The game window to work on. Start the game first, then press Refresh." Style="{StaticResource MutedText}" Margin="0,4,0,10"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <ComboBox x:Name="ScalerTarget" Style="{StaticResource DarkCombo}" Width="420" Height="32" VerticalContentAlignment="Center"/>
+                                    <Button Content="Refresh" Style="{StaticResource GhostButton}" Height="32" Margin="10,0,0,0" Padding="14,0" Click="ScalerRefresh_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBox}" Padding="22" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Frame generation" Style="{StaticResource H2}"/>
+                                <TextBlock Text="Builds frames between the game's real ones. It uses graphics power and adds about one frame of delay, so it helps most when the game runs at roughly 30 to 50 FPS with some graphics power to spare."
+                                           Style="{StaticResource MutedText}" Margin="0,4,0,10" TextWrapping="Wrap"/>
+                                <ComboBox x:Name="ScalerFrameGen" Style="{StaticResource DarkCombo}" Width="420" Height="32" VerticalContentAlignment="Center" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBox}" Padding="22" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Upscaling" Style="{StaticResource H2}"/>
+                                <Grid Margin="0,12,0,0">
+                                    <TextBlock Text="Scale the game up to fill the screen" Margin="0,0,60,0"/>
+                                    <CheckBox x:Name="ScalerUpscale" Style="{StaticResource Switch}" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <TextBlock Text="Run the game at a lower resolution in a window, and this stretches it to the screen with sharpening. While it is on, mouse clicks in menus land in the wrong place; mouse-look and controllers are fine."
+                                           Style="{StaticResource MutedText}" Margin="0,6,0,10" TextWrapping="Wrap"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Sharpness" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                    <ComboBox x:Name="ScalerSharp" Style="{StaticResource DarkCombo}" Width="200" Height="32" VerticalContentAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBox}" Padding="22" Margin="0,12,0,0">
+                            <StackPanel>
+                                <TextBlock Text="Display" Style="{StaticResource H2}"/>
+                                <Grid Margin="0,12,0,0">
+                                    <TextBlock Text="Wait for the screen's refresh (VSync)" Margin="0,0,60,0"/>
+                                    <CheckBox x:Name="ScalerVSync" Style="{StaticResource Switch}" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <TextBlock Text="Turn off for a little less delay, at the cost of possible tearing."
+                                           Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="Put the game in a window or borderless window: real full screen cannot be captured. Press Ctrl+Alt+F10 at any time to stop the scaler, or use the button below. It also stops by itself when the game closes."
+                                   Style="{StaticResource MutedText}" Margin="2,14,0,0" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </ScrollViewer>
             </DockPanel>
 
             <!-- Startup -->
@@ -230,7 +393,19 @@
                                 <CheckBox x:Name="OptPower" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Option_Click"/>
                             </Grid>
                             <Grid Margin="0,14,0,0">
-                                <TextBlock Text="Free standby memory when boosting"/>
+                                <TextBlock Text="Keep the game out of Windows power throttling" Margin="0,0,60,0"/>
+                                <CheckBox x:Name="OptQos" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Option_Click"/>
+                            </Grid>
+                            <Grid Margin="0,14,0,0">
+                                <TextBlock Text="Pause search indexing and update sharing while boosting" Margin="0,0,60,0"/>
+                                <CheckBox x:Name="OptPause" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Option_Click"/>
+                            </Grid>
+                            <Grid Margin="0,14,0,0">
+                                <TextBlock Text="Keep Discord and other chat apps responsive while boosting" Margin="0,0,60,0"/>
+                                <CheckBox x:Name="OptComms" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Option_Click"/>
+                            </Grid>
+                            <Grid Margin="0,14,0,0">
+                                <TextBlock Text="Free cached memory when boosting, and again if memory runs short mid-game" Margin="0,0,60,0"/>
                                 <CheckBox x:Name="OptMemory" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Option_Click"/>
                             </Grid>
                             <Grid Margin="0,14,0,0">
@@ -242,7 +417,7 @@
                                 <CheckBox x:Name="OptSuspend" AutomationProperties.AutomationId="OptSuspend" Style="{StaticResource Switch}" HorizontalAlignment="Right" Click="Option_Click"/>
                             </Grid>
                             <TextBlock Text="Cool Boost lets the CPU rest between frames, and trims the GPU's hottest speeds where the driver allows it. Easing off holds the temperature just under the limit with small steps, and only cuts hard near shutdown. Everything goes back when Boost stops. Pausing can disconnect online games, so it is off by default."
-                                       Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="11.5"/>
+                                       Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="14"/>
                             <TextBlock Text="Never slow down these apps (one name per line, no .exe)" Style="{StaticResource MutedText}" Margin="0,18,0,6"/>
                             <TextBox x:Name="IgnoreBox" AcceptsReturn="True" Height="90" Background="{StaticResource Panel}" Foreground="{StaticResource Text}"
                                      BorderBrush="{StaticResource Line}" Padding="8" FontFamily="Consolas" LostFocus="Ignore_LostFocus"/>
@@ -250,6 +425,7 @@
                     </Border>
                 </StackPanel>
             </ScrollViewer>
+        </Grid>
         </Grid>
     </Grid>
 </Window>

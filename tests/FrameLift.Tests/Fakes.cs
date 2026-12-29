@@ -101,6 +101,8 @@ public sealed class FakeProcs : IProcessOps
     public ProcessPriorityClass GetPriority(int pid) => P[pid].pri;
     public void SetPriority(int pid, ProcessPriorityClass c) => P[pid] = (P[pid].start, c, P[pid].eco);
     public void SetEcoQos(int pid, bool on) { if (P.ContainsKey(pid)) P[pid] = (P[pid].start, P[pid].pri, on); }
+    public readonly HashSet<int> HighQos = new();
+    public void SetHighQos(int pid) { if (P.ContainsKey(pid)) HighQos.Add(pid); }
     public readonly HashSet<int> Suspended = new();
     public void Suspend(int pid) { if (!P.ContainsKey(pid)) throw new ArgumentException("no such process"); Suspended.Add(pid); }
     public void Resume(int pid) => Suspended.Remove(pid);

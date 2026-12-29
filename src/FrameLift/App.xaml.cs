@@ -12,6 +12,11 @@ public sealed class AppServices
     public IPower Power { get; } = new PowercfgPower();
     public IProcessOps Procs { get; } = new SystemProcessOps();
     public IMemoryApi Memory { get; } = new SystemMemoryApi();
+    /// <summary>The running scaler, if any. Stopped on exit so its overlay can never outlive the app.</summary>
+    public FrameLift.Scaler.ScalerSession? Scaler { get; set; }
+    public IProcessMemory ProcMem { get; } = new SystemProcessMemory();
+    public FpsMonitor Fps { get; } = new();
+    public RamCleaner Cleaner { get; }
     /// <summary>Probed on first use (it spawns nvidia-smi), which only ever happens on a worker thread.</summary>
     public IGpuPower Gpu { get; } = new LazyGpuPower();
     public TempReader Temps { get; } = new();
@@ -21,6 +26,7 @@ public sealed class AppServices
     public TweakEngine Tweaks { get; }
     public HeatGuard Heat { get; }
     public GameBoost Boost { get; }
+    public GameConfigService Games { get; }
     public ProfileService Profiles { get; }
     public CleanupService Cleanup { get; } = new();
     public StartupManager Startup { get; }
@@ -33,11 +39,15 @@ public sealed class AppServices
     {
         Config = AppConfig.Load(AppConfig.DefaultPath);
         Journal = new Journal(Journal.DefaultPath);
-        Reverter = new Reverter(Journal, Registry, Services, Power, Procs, Gpu);
+        // NVIDIA driver profiles exist only where an NVIDIA driver is installed; everywhere else those tweaks are simply not offered.
+        var drs = NvApiDrs.DriverPresent() ? new NvApiDrs() : null;
+        Reverter = new Reverter(Journal, Registry, Services, Power, Procs, Gpu, drs);
         Tweaks = new TweakEngine(Registry, Services, Power, Journal, Reverter);
         Heat = new HeatGuard(Power, Gpu, Procs, Journal, Reverter, () => Config);
-        Boost = new GameBoost(Procs, Power, Memory, Journal, Reverter, () => Config, Heat, tuner: new EfficiencyTuner(Power, Gpu, Journal));
-        Profiles = new ProfileService(Tweaks);
+        Boost = new GameBoost(Procs, Power, Memory, Journal, Reverter, () => Config, Heat, tuner: new EfficiencyTuner(Power, Gpu, Journal), svc: Services);
+        Cleaner = new RamCleaner(ProcMem, Memory);
+        Games = new GameConfigService(Journal, Reverter, GameConfigService.DefaultBackupDir, drs: drs);
+        Profiles = new ProfileService(Tweaks, Games);
         Startup = new StartupManager(Registry, Journal, Reverter);
         HealthFixer = new HealthFixer(Tweaks);
         HealthChecks = new IHealthCheck[]
@@ -49,7 +59,7 @@ public sealed class AppServices
             new StartupCheck(Startup.List, new ProcessStartupWeigher()),
             new DiskSpaceCheck(SysInfo),
             new MemoryCheck(SysInfo),
-            new JunkCheck(() => CleanupCatalog.Build().Where(c => !c.RecycleBin).Sum(c => Cleanup.Scan(c).Bytes)),
+            new JunkCheck(() => CleanupCatalog.Build().Where(c => !c.RecycleBin && c.DefaultOn).Sum(c => Cleanup.Scan(c).Bytes)),
             new ThermalCheck(Temps.Poll, () => Temps.Error, () => Config.Thermal),
         };
     }
@@ -138,6 +148,8 @@ public partial class App : Application
         bool boostLeftBehind = false;
         try
         {
+            Svc?.Fps.Stop();
+            try { Svc?.Scaler?.Dispose(); } catch (Exception ex) { Debug.WriteLine("Stopping the scaler on exit failed: " + ex.Message); }
             if (Svc is not null && Svc.Boost.Active) Svc.Boost.Stop();
             boostLeftBehind = Svc is not null && Svc.Journal.HasOwner(GameBoost.Owner);
         }

@@ -11,8 +11,8 @@ public sealed class TrayIcon : IDisposable
 {
     private readonly WinForms.NotifyIcon _icon;
     private readonly WinForms.ToolStripMenuItem _boostItem;
-    private readonly Icon _idle = Draw(Color.FromArgb(108, 140, 255), Color.FromArgb(155, 108, 255));
-    private readonly Icon _on = Draw(Color.FromArgb(61, 220, 151), Color.FromArgb(39, 183, 168));
+    private readonly Icon _idle = Draw(lit: false);
+    private readonly Icon _on = Draw(lit: true);
     private bool? _lastBoost;
 
     public TrayIcon(Action open, Action toggleBoost, Action quit)
@@ -63,26 +63,35 @@ public sealed class TrayIcon : IDisposable
 
     [DllImport("user32.dll")] private static extern bool DestroyIcon(IntPtr h);
 
-    /// <summary>Draws the icon in-process, so no .ico asset is needed: a rounded gradient tile with an upward arrow.</summary>
-    private static Icon Draw(Color a, Color b)
+    /// <summary>
+    /// Draws the FrameLift mark in-process: a graphite tile with two chamfered corners and a double chevron. Bright red while
+    /// boosting, dim red when idle. Same geometry as app.ico, so keep the two in step.
+    /// </summary>
+    private static Icon Draw(bool lit)
     {
-        using var bmp = new Bitmap(32, 32);
+        const int S = 32;
+        using var bmp = new Bitmap(S, S);
         using (var g = Graphics.FromImage(bmp))
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.Transparent);
-            using var path = new GraphicsPath();
-            const int r = 9;
-            path.AddArc(1, 1, r * 2, r * 2, 180, 90);
-            path.AddArc(31 - r * 2, 1, r * 2, r * 2, 270, 90);
-            path.AddArc(31 - r * 2, 31 - r * 2, r * 2, r * 2, 0, 90);
-            path.AddArc(1, 31 - r * 2, r * 2, r * 2, 90, 90);
-            path.CloseFigure();
-            using var fill = new LinearGradientBrush(new Rectangle(0, 0, 32, 32), a, b, 45f);
-            g.FillPath(fill, path);
-            using var pen = new Pen(Color.White, 3.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
-            g.DrawLines(pen, new[] { new PointF(9, 18), new PointF(16, 10), new PointF(23, 18) });
-            g.DrawLine(pen, 16, 11, 16, 23);
+            const float m = 0.64f, w = S - 2 * m;
+            static PointF P(float x, float y) => new(m + x * w, m + y * w);
+
+            using var tile = new GraphicsPath();
+            tile.AddPolygon(new[] { P(0, 0), P(0.76f, 0), P(1, 0.24f), P(1, 1), P(0.24f, 1), P(0, 0.76f) });
+            using var fill = new LinearGradientBrush(new Rectangle(0, 0, S, S), Color.FromArgb(44, 44, 54), Color.FromArgb(10, 10, 13), 90f);
+            g.FillPath(fill, tile);
+            using var edge = new Pen(lit ? Color.FromArgb(255, 58, 82) : Color.FromArgb(74, 74, 88), 1.1f) { LineJoin = LineJoin.Miter };
+            g.DrawPath(edge, tile);
+
+            void Chevron(float dy, Color c)
+            {
+                using var pen = new Pen(c, 4.3f) { LineJoin = LineJoin.Miter, MiterLimit = 4 };
+                g.DrawLines(pen, new[] { P(0.24f, 0.50f + dy), P(0.50f, 0.25f + dy), P(0.76f, 0.50f + dy) });
+            }
+            Chevron(0.20f, lit ? Color.FromArgb(214, 16, 44) : Color.FromArgb(110, 14, 30));
+            Chevron(0f, lit ? Color.FromArgb(255, 84, 104) : Color.FromArgb(150, 28, 44));
         }
         IntPtr h = bmp.GetHicon();
         try { return (Icon)Icon.FromHandle(h).Clone(); }

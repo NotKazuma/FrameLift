@@ -45,11 +45,44 @@ internal static class NativeMethods
 
     public const uint SHERB_NOCONFIRMATION = 0x1, SHERB_NOPROGRESSUI = 0x2, SHERB_NOSOUND = 0x4;
 
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] public static extern int SHFileOperation(ref SHFILEOPSTRUCT op);
+    public const uint FO_DELETE = 0x3;
+    /// <summary>Send to the Recycle Bin instead of deleting; warn (rather than silently delete) when a file is too big for the bin.</summary>
+    public const int FOF_ALLOWUNDO = 0x40, FOF_WANTNUKEWARNING = 0x4000;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct SHFILEOPSTRUCT
+    {
+        public IntPtr hwnd;
+        public uint wFunc;
+        [MarshalAs(UnmanagedType.LPWStr)] public string pFrom;
+        [MarshalAs(UnmanagedType.LPWStr)] public string? pTo;
+        public ushort fFlags;
+        public int fAnyOperationsAborted;
+        public IntPtr hNameMappings;
+        [MarshalAs(UnmanagedType.LPWStr)] public string? lpszProgressTitle;
+    }
+
     public const uint PROCESS_SET_INFORMATION = 0x0200;
+    public const uint PROCESS_SET_QUOTA = 0x0100, PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
+    /// <summary>Trims a process's working set: pages go back to the standby list, so RAM is freed until the process touches them again.</summary>
+    [DllImport("psapi.dll", SetLastError = true)] public static extern bool EmptyWorkingSet(IntPtr h);
     public const int ProcessPowerThrottling = 4;
     public const uint PROCESS_POWER_THROTTLING_EXECUTION_SPEED = 0x1;
     public const int SystemMemoryListInformation = 80;
     public const int MemoryPurgeStandbyList = 4;
+    /// <summary>SYSTEM_MEMORY_LIST_COMMAND values, in the order of the enum (0 CaptureAccessedBits, 1 CaptureAndResetAccessedBits, 2 EmptyWorkingSets).</summary>
+    public const int MemoryFlushModifiedList = 3, MemoryPurgeLowPriorityStandbyList = 5;
+
+    [DllImport("psapi.dll", SetLastError = true)] public static extern bool GetPerformanceInfo(out PERFORMANCE_INFORMATION info, int size);
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct PERFORMANCE_INFORMATION
+    {
+        public int Size;
+        public nuint CommitTotal, CommitLimit, CommitPeak, PhysicalTotal, PhysicalAvailable, SystemCache, KernelTotal, KernelPaged, KernelNonpaged, PageSize;
+        public int HandleCount, ProcessCount, ThreadCount;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     public struct PROCESS_POWER_THROTTLING_STATE { public uint Version, ControlMask, StateMask; }

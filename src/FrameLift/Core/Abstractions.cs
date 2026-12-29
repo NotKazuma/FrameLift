@@ -65,6 +65,8 @@ public interface IProcessOps
     void SetPriority(int pid, System.Diagnostics.ProcessPriorityClass c);
     /// <summary>EcoQoS on (efficiency mode) or back to system-managed.</summary>
     void SetEcoQos(int pid, bool on);
+    /// <summary>Opts the process out of Windows power throttling (explicit High QoS). Undone by <c>SetEcoQos(pid, false)</c>, which hands control back to the system.</summary>
+    void SetHighQos(int pid);
     /// <summary>Freezes every thread of the process. Always pair with <see cref="Resume"/>.</summary>
     void Suspend(int pid);
     void Resume(int pid);

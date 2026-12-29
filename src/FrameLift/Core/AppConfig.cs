@@ -9,8 +9,16 @@ public sealed class AppConfig
     public int AutoDetectSeconds { get; set; } = 10;
     public bool BoostSwitchPowerPlan { get; set; } = true;
     public bool BoostPurgeMemory { get; set; } = true;
+    /// <summary>Opt the boosted game out of Windows power throttling (Microsoft's documented High QoS), so it is never treated as background work.</summary>
+    public bool BoostHighQos { get; set; } = true;
+    /// <summary>Pause Windows Search indexing, Delivery Optimization and telemetry while boosting, and start them again afterwards.</summary>
+    public bool BoostPauseServices { get; set; } = true;
+    /// <summary>Lift Discord and other chat apps one priority step while boosting, so a game at High priority does not starve them.</summary>
+    public bool BoostKeepComms { get; set; } = true;
     /// <summary>Process names (no .exe) Game Boost must never touch or treat as a game.</summary>
     public List<string> Ignored { get; set; } = new();
+    /// <summary>Apps (no .exe) the user chose to always boost: Game Boost starts for them as soon as they are running with a window.</summary>
+    public List<string> BoostApps { get; set; } = new();
     public bool RestorePointOffered { get; set; }
     /// <summary>The "still running in the tray" balloon is shown only the first time the window is hidden.</summary>
     public bool TrayHintShown { get; set; }
@@ -33,6 +41,14 @@ public sealed class AppConfig
     public bool BoostEfficiency { get; set; } = true;
     /// <summary>GPU core clock ceiling during Boost, in MHz (0 = leave it). Only used when the card accepts clock locks.</summary>
     public int BoostGpuClockMhz { get; set; } = 1700;
+
+    // Scaler page. Choices are stored as list positions so the file stays readable and old values never break loading.
+    /// <summary>0 upscale only, 1 match the screen's refresh rate, 2 to 4 fixed double, triple, quadruple.</summary>
+    public int ScalerFrameGen { get; set; } = 1;
+    public bool ScalerUpscale { get; set; }
+    /// <summary>0 soft, 1 normal, 2 sharp, 3 maximum.</summary>
+    public int ScalerSharpness { get; set; } = 1;
+    public bool ScalerVSync { get; set; } = true;
 
     public static string DefaultPath =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "FrameLift", "config.json");

@@ -18,6 +18,8 @@ public enum EntryKind
     PowerSetting,
     /// <summary>The GPU core clock was capped. Undo hands clocks back to the driver.</summary>
     GpuClockLock,
+    /// <summary>An NVIDIA driver profile setting: Name = profile, ValueKind = setting id, Existed = the profile set it before, Data = that value.</summary>
+    NvSetting,
 }
 
 /// <summary>One thing we changed, with what it was before. Written to disk before the change is made.</summary>
@@ -107,10 +109,11 @@ public sealed class Reverter
     private readonly IPower _power;
     private readonly IProcessOps _proc;
     private readonly IGpuPower? _gpu;
+    private readonly INvDrs? _drs;
 
-    public Reverter(Journal journal, IRegistry reg, IServiceRunner svc, IPower power, IProcessOps proc, IGpuPower? gpu = null)
+    public Reverter(Journal journal, IRegistry reg, IServiceRunner svc, IPower power, IProcessOps proc, IGpuPower? gpu = null, INvDrs? drs = null)
     {
-        _journal = journal; _reg = reg; _svc = svc; _power = power; _proc = proc; _gpu = gpu;
+        _journal = journal; _reg = reg; _svc = svc; _power = power; _proc = proc; _gpu = gpu; _drs = drs;
     }
 
     /// <summary>What could not be undone by the most recent revert, with the reason. Empty when everything went back.</summary>
@@ -153,11 +156,15 @@ public sealed class Reverter
             case EntryKind.ServiceRunning:
                 _svc.Start(e.Name);
                 break;
+            case EntryKind.NvSetting:
+                if (_drs is null) throw new InvalidOperationException("NVIDIA driver settings are not available");
+                _drs.Restore(e.Name, uint.Parse(e.ValueKind), e.Existed ? uint.Parse(e.Data) : null);
+                break;
             case EntryKind.PowerPlan:
                 if (Guid.TryParse(e.Data, out var g)) _power.SetActiveScheme(g);
                 break;
             case EntryKind.File:
-                // Path = the file, Data = our backup copy. Existed=false means we created the file.
+                // Path = the game's file, Data = our backup copy. Existed=false means we created the file.
                 if (e.Existed) { if (File.Exists(e.Data)) File.Copy(e.Data, e.Path, overwrite: true); }
                 else if (File.Exists(e.Path)) File.Delete(e.Path);
                 break;

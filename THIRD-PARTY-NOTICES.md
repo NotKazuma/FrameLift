@@ -17,8 +17,23 @@ unmodified. Nothing below is vendored in this repository.
 ## .NET and System.ServiceProcess.ServiceController
 - License: MIT
 - Source: https://github.com/dotnet/runtime
-- Used as: the .NET 8 runtime (the published exe is self-contained) and a NuGet package for starting and stopping Windows services.
+- Used as: the .NET 10 runtime (the published exe is self-contained) and a NuGet package for starting and stopping Windows services.
 
 ## nvidia-smi
 - Shipped with the NVIDIA driver; not bundled and not redistributed. FrameLift calls it, when present, to read
   the GPU temperature and to set the GPU power limit.
+
+## Rajdhani (font)
+- Source: https://github.com/google/fonts/tree/main/ofl/rajdhani
+- License: SIL Open Font License 1.1 (Fonts\OFL.txt), copyright Indian Type Foundry.
+- Used as: the interface font, bundled inside the app.
+
+## Vortice.Windows (Vortice.Direct3D11, Vortice.DXGI, Vortice.D3DCompiler)
+- License: MIT
+- Source: https://github.com/amerkoleci/Vortice.Windows
+- Used as: NuGet package references for the Scaler's Direct3D 11 code.
+
+## PresentMon
+- License: MIT
+- Source: https://github.com/GameTechDev/PresentMon
+- Not bundled. If you download it yourself, FrameLift runs it to read a game's frame rate.
