@@ -13,7 +13,7 @@
         <!-- Sidebar -->
         <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
             <DockPanel Margin="16,22,16,16">
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,26">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,0,18">
                     <Border Width="38" Height="38" CornerRadius="3" Background="{StaticResource AccentGradient}"
                             BorderBrush="{StaticResource AccentEdge}" BorderThickness="1" Effect="{StaticResource RedGlow}">
                         <TextBlock Text="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="White"
@@ -36,7 +36,7 @@
                             FontSize="13" HorizontalAlignment="Stretch" Click="Version_Click" AutomationProperties.AutomationId="VersionButton"/>
                 </StackPanel>
 
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,10">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,0,0,6">
                 <StackPanel>
                     <RadioButton x:Name="NavDash" Style="{StaticResource NavButton}" Tag="&#xE80F;" Content="Dashboard" IsChecked="True" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavHealth" AutomationProperties.AutomationId="NavHealth" Style="{StaticResource NavButton}" Tag="&#xE95E;" Content="Health" Checked="Nav_Checked"/>
@@ -46,6 +46,7 @@
                     <RadioButton x:Name="NavTweaks" Style="{StaticResource NavButton}" Tag="&#xE713;" Content="Tweaks" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavGames" Style="{StaticResource NavButton}" Tag="&#xE7FC;" Content="Games" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavScaler" Style="{StaticResource NavButton}" Tag="&#xE7F4;" Content="Scaler" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavPerformance" Style="{StaticResource NavButton}" Tag="&#xE9D2;" Content="Performance" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavStartup" Style="{StaticResource NavButton}" Tag="&#xE7E8;" Content="Startup apps" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavSettings" Style="{StaticResource NavButton}" Tag="&#xE777;" Content="Safety &amp; undo" Checked="Nav_Checked"/>
                     <!-- Opened by the version button below; it only needs to be part of this radio group. -->
@@ -362,6 +363,67 @@
                 </StackPanel>
                 <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="StartupHost"/></ScrollViewer>
             </DockPanel>
+
+            <!-- Performance -->
+            <ScrollViewer x:Name="PagePerformance" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="Performance" Style="{StaticResource H1}"/>
+                    <TextBlock Text="Find out what really helps in your games, and how they run over time." Style="{StaticResource MutedText}" Margin="0,4,0,20"/>
+
+                    <Border x:Name="FpsSetupCard" Style="{StaticResource CardBox}" Padding="22" Margin="0,0,0,12" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock Text="Set up FPS measuring" Style="{StaticResource H2}"/>
+                            <TextBlock x:Name="FpsSetupText" Text="FrameLift reads FPS with PresentMon, a free tool from Intel (about 1 MB, from Intel's GitHub page). It is checked before it is used."
+                                       Style="{StaticResource MutedText}" Margin="0,4,0,14" TextWrapping="Wrap"/>
+                            <Button x:Name="FpsSetupButton" Content="Download PresentMon" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Click="FpsSetup_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBox}" Padding="22">
+                        <StackPanel>
+                            <TextBlock Text="FPS test" Style="{StaticResource H2}"/>
+                            <TextBlock Text="Start your game, pick it here, and keep playing one busy area until you hear a sound." Style="{StaticResource MutedText}" Margin="0,4,0,10" TextWrapping="Wrap"/>
+                            <ComboBox x:Name="TestTarget" Style="{StaticResource DarkCombo}" Width="420" Height="32" VerticalContentAlignment="Center"
+                                      HorizontalAlignment="Left" DropDownOpened="TestTarget_Opened"/>
+                            <Grid Margin="0,18,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Does Boost help this game?" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Turns Boost off and on by itself while you play. About three minutes." Style="{StaticResource MutedText}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button x:Name="TestBoostButton" Grid.Column="1" Content="Test Boost" Style="{StaticResource PrimaryButton}" VerticalAlignment="Center" Click="TestBoost_Click"/>
+                            </Grid>
+                            <Grid Margin="0,18,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,24,0">
+                                    <TextBlock Text="Does a setting or tweak help?" FontWeight="SemiBold"/>
+                                    <TextBlock x:Name="BaselineText" Style="{StaticResource MutedText}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Button x:Name="TestBeforeButton" Grid.Column="1" Content="Before" Style="{StaticResource GhostButton}" VerticalAlignment="Center" Click="TestBefore_Click"/>
+                                <Button x:Name="TestAfterButton" Grid.Column="2" Content="After" Style="{StaticResource GhostButton}" VerticalAlignment="Center" Margin="10,0,0,0" Click="TestAfter_Click"/>
+                            </Grid>
+                            <ProgressBar x:Name="TestBar" Style="{StaticResource Gauge}" Margin="0,18,0,0" Visibility="Collapsed"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button x:Name="TestCancelButton" Content="Cancel" Style="{StaticResource GhostButton}" Margin="0,0,14,0" Visibility="Collapsed" Click="TestCancel_Click"/>
+                                <TextBlock x:Name="TestStatus" Style="{StaticResource MutedText}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="560"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="TestResultCard" Style="{StaticResource CardBox}" Padding="22" Margin="0,12,0,0" Visibility="Collapsed">
+                        <StackPanel>
+                            <TextBlock x:Name="TestResultTitle" Style="{StaticResource H2}" TextWrapping="Wrap"/>
+                            <StackPanel x:Name="ResultHost" Margin="0,8,0,0"/>
+                            <TextBlock x:Name="TestResultNotes" Style="{StaticResource MutedText}" Margin="0,12,0,0" TextWrapping="Wrap"/>
+                            <Button x:Name="TestUndoButton" Content="Undo these changes" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Margin="0,14,0,0" Click="TestUndo_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Text="Game history" Style="{StaticResource H2}" Margin="0,24,0,2"/>
+                    <TextBlock Text="Recorded while Boost is on. It stays on this PC." Style="{StaticResource MutedText}" Margin="0,0,0,12"/>
+                    <StackPanel x:Name="HistoryHost"/>
+                </StackPanel>
+            </ScrollViewer>
 
             <!-- Updates -->
             <ScrollViewer x:Name="PageUpdates" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">

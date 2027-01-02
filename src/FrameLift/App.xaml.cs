@@ -32,6 +32,7 @@ public sealed class AppServices
     public StartupManager Startup { get; }
     public SystemStats Stats { get; } = new();
     public Updater Updates { get; } = new();
+    public GameHistory History { get; } = new(GameHistory.DefaultPath);
     public IReadOnlyList<IHealthCheck> HealthChecks { get; }
     public HealthFixer HealthFixer { get; }
     public AppConfig Config { get; private set; }

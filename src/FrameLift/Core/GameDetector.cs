@@ -78,6 +78,19 @@ public static class WindowProbe
         catch (ArgumentException) { return null; }
     }
 
+    [DllImport("user32.dll")] private static extern IntPtr GetDC(IntPtr h);
+    [DllImport("user32.dll")] private static extern int ReleaseDC(IntPtr h, IntPtr dc);
+    [DllImport("gdi32.dll")] private static extern int GetDeviceCaps(IntPtr dc, int index);
+
+    /// <summary>The main screen's refresh rate in Hz, or null when Windows only reports "default".</summary>
+    public static int? PrimaryRefreshRate()
+    {
+        var dc = GetDC(IntPtr.Zero);
+        if (dc == IntPtr.Zero) return null;
+        try { var hz = GetDeviceCaps(dc, 116 /* VREFRESH */); return hz > 1 ? hz : null; }
+        finally { ReleaseDC(IntPtr.Zero, dc); }
+    }
+
     public static int ForegroundPid()
     {
         GetWindowThreadProcessId(GetForegroundWindow(), out var pid);

@@ -10,8 +10,8 @@ Game Boost, per-game settings, frame generation, heat protection and full undo, 
 | Profiles | Tweaks |
 |---|---|
 | ![Profiles](docs/img/profiles.png) | ![Tweaks](docs/img/tweaks.png) |
-| **Scaler** | |
-| ![Scaler](docs/img/scaler.png) | |
+| **Scaler** | **Performance** |
+| ![Scaler](docs/img/scaler.png) | ![Performance](docs/img/performance.png) |
 
 ## What it does
 
@@ -20,6 +20,7 @@ Game Boost, per-game settings, frame generation, heat protection and full undo, 
 | **Dashboard (Game Boost)** | Starts by itself when a game goes fullscreen, or with one click. Performance power plan, higher game priority, quieter background apps, freed standby memory. Pick a specific app, or mark apps to always boost. Chat apps such as Discord and Teams are kept responsive. Everything goes back when the game ends. |
 | **Games** | Finds your Steam, Epic and GOG games, reads their settings files (INI, CFG, XML, JSON and per-user registry values) and offers changes only for settings that actually exist. Some games have hand-written entries with options below what their menus allow. NVIDIA cards also get per-game driver profile tweaks. |
 | **Scaler** *(experimental)* | Its own frame generation and upscaling: builds in-between frames, matched to your screen's refresh rate or x2 to x4, and can scale a smaller window up with sharpening. `Ctrl+Alt+F10` stops it. |
+| **Performance** | An FPS test that switches Boost off and on while you play and says whether the difference is real or just normal variation, a before and after test for any setting, and a history of FPS, temperatures and throttling for each game. |
 | **Profiles** | Light, Balanced, Heavy and Maximum bundles. You see every change before it is made. |
 | **Health** | What is slowing the PC down, with one-click fixes where one exists. |
 | **Memory** | A deeper RAM cleaner, what is using your memory, and advice when the page file is the problem. |
@@ -43,7 +44,7 @@ Deleting junk files and cleaning RAM are not "changes" in this sense: cleaned ju
 - Windows 10 or 11, x64. The exe asks for administrator rights, because it changes power plans and services.
 - The Scaler needs Windows 10 version 2004 or newer and a Direct3D 11 graphics card.
 - CPU temperature comes from LibreHardwareMonitor. If the CPU shows `--`, try `winget install namazso.PawnIO`.
-- Optional FPS readout: [PresentMon 2.6.1](https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1) (x64), saved as `%ProgramData%\FrameLift\PresentMon.exe`.
+- FPS tests and the FPS readout use Intel's [PresentMon](https://github.com/GameTechDev/PresentMon). One button on the Performance page downloads and checks it.
 
 ## Install
 

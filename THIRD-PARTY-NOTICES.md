@@ -36,4 +36,4 @@ unmodified. Nothing below is vendored in this repository.
 ## PresentMon
 - License: MIT
 - Source: https://github.com/GameTechDev/PresentMon
-- Not bundled. If you download it yourself, FrameLift runs it to read a game's frame rate.
+- Not bundled. The Performance page can download it from Intel's GitHub page; FrameLift runs it to read a game's frame rate.

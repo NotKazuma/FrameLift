@@ -2,6 +2,14 @@
 
 The release build uses the section for its version as the release notes, and the app shows them on its Updates page.
 
+## 0.4.0
+
+**New Performance page**
+- FPS test for Boost: turns Boost off and on by itself while you play, then tells you if it really helps that game or if the difference is just normal variation
+- Before and after test for any setting or tweak, with a button to undo what you changed if it did not help
+- Game history: FPS, 1% low, CPU and GPU temperatures and throttling for every boosted session, and a note when a game runs slower than usual. It stays on your PC
+- FPS measuring is now set up with one button
+
 ## 0.3.0
 
 **A proper installer and updates inside the app**

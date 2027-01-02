@@ -41,7 +41,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => UseDarkTitleBar();
         Loaded += OnLoaded;
         Closing += OnClosing;
-        Closed += (_, _) => _timer.Stop();
+        Closed += (_, _) => { _timer.Stop(); _testTimer.Stop(); SaveSessionOnExit(); }; // runs before App.OnExit stops the FPS reader
     }
 
     /// <summary>The window's close button only hides it: FrameLift keeps watching for games from the tray. Quit is in the tray menu.</summary>
@@ -125,6 +125,7 @@ public partial class MainWindow : Window
         RefreshUndoText();
         UpdateBoostUi();
         InitUpdates();
+        InitPerformance();
         _loading = false;
 
         _timer.Tick += OnTick;
@@ -157,6 +158,8 @@ public partial class MainWindow : Window
         PageScaler.Visibility = NavScaler.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NavScaler.IsChecked == true) BuildScalerPage();
         PageStartup.Visibility = NavStartup.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        PagePerformance.Visibility = NavPerformance.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (NavPerformance.IsChecked == true) BuildPerformance();
         PageUpdates.Visibility = NavUpdates.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         PageSettings.Visibility = NavSettings.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         if (NavGames.IsChecked == true) { _openGame = null; BuildGames(); }
@@ -187,6 +190,17 @@ public partial class MainWindow : Window
         if (_ticks % 2 == 0 && !_polling && (IsVisible || S.Boost.Active)) _ = PollTempsAsync();
 
         if (_busy) return;
+
+        if (_test is not null)
+        {
+            // An FPS test decides when Boost is on. Only its usual upkeep runs, so the test sees Boost as it really is.
+            if (S.Boost.Active && _ticks % 5 == 0)
+            {
+                _busy = true;
+                try { await Task.Run(() => S.Boost.Tick()); } finally { _busy = false; }
+            }
+            return;
+        }
 
         if (S.Boost.Active)
         {
@@ -247,6 +261,7 @@ public partial class MainWindow : Window
                     _throttleText = _throttle.Observe(sample with { CpuLoad = _cpuPercent }, S.Heat.CpuCapPercent < 100, S.Heat.GpuPercent < 100);
             }
             else { _throttle.Reset(); _throttleText = null; _throttlePolls = 0; }
+            if (S.Boost.Active) _recorder.Observe(reading.Cpu, reading.Gpu, _throttleText is not null);
             ShowHeatStatus(reading);
         }
         catch (Exception ex)
@@ -433,7 +448,7 @@ public partial class MainWindow : Window
 
     private async void Boost_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy) return;
+        if (_busy || _test is not null) return;
         if (S.Boost.Active)
         {
             _stoppedPid = S.Boost.GamePid;
@@ -567,17 +582,20 @@ public partial class MainWindow : Window
 
     private void UpdateFpsMonitor(GameBoost b)
     {
+        if (_test is not null) return; // the test runs its own measurement
         if (b.Active && b.GamePid != 0)
         {
             if (!S.Fps.Running && _fpsTriedPid != b.GamePid)
             {
                 _fpsTriedPid = b.GamePid;
                 _fpsProblem = S.Fps.Start(b.GamePid);
+                if (!_recorder.Recording) _recorder.Start(b.GameName ?? "Game", DateTime.Now);
             }
         }
         else if (S.Fps.Running || _fpsTriedPid != 0)
         {
             _lastSession = S.Fps.Session ?? _lastSession;
+            EndSession();
             S.Fps.Stop();
             _fpsTriedPid = 0;
             _fpsProblem = null;
@@ -591,7 +609,7 @@ public partial class MainWindow : Window
         if (_fpsProblem is not null)
         {
             StatusFps.Text = "off";
-            StatusFps.ToolTip = MakeTip(_fpsProblem + " Put PresentMon.exe (v" + FpsMonitor.Version + ") in " + System.IO.Path.GetDirectoryName(FpsMonitor.ExePath) + " to see FPS.");
+            StatusFps.ToolTip = MakeTip(_fpsProblem + " Open the Performance page to set it up.");
             return;
         }
         StatusFps.ToolTip = null;

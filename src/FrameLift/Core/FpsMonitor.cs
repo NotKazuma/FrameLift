@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net.Http;
 using System.Security.Cryptography;
 
 namespace FrameLift.Core;
@@ -34,6 +35,27 @@ public sealed class FpsMonitor : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return "PresentMon could not be read: " + e.Message; }
     }
 
+    public static string DownloadUrl => $"https://github.com/GameTechDev/PresentMon/releases/download/v{Version}/PresentMon-{Version}-x64.exe";
+
+    /// <summary>Downloads PresentMon and puts it in place, but only when it is byte for byte the signed build named above.</summary>
+    public static async Task InstallAsync(HttpClient http, string? path = null, CancellationToken ct = default)
+    {
+        path ??= ExePath;
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromMinutes(2));
+        using var res = await http.GetAsync(DownloadUrl, HttpCompletionOption.ResponseHeadersRead, limit.Token).ConfigureAwait(false);
+        res.EnsureSuccessStatusCode();
+        await res.Content.LoadIntoBufferAsync(20 << 20, limit.Token).ConfigureAwait(false); // it is about 1 MB; anything huge is not it
+        var bytes = await res.Content.ReadAsByteArrayAsync(limit.Token).ConfigureAwait(false);
+        if (!Convert.ToHexString(SHA256.HashData(bytes)).Equals(ExpectedSha256, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("The download is not the signed PresentMon " + Version + " build, so it was thrown away.");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await File.WriteAllBytesAsync(path, bytes, limit.Token).ConfigureAwait(false);
+    }
+
+    /// <summary>Every frame time as it arrives, on a background thread.</summary>
+    public event Action<double>? Frame;
+
     public static string Arguments(int pid) =>
         $"--process_id {pid} --output_stdout --no_console_stats --stop_existing_session --terminate_on_proc_exit --session_name FrameLiftFps";
 
@@ -58,6 +80,7 @@ public sealed class FpsMonitor : IDisposable
     {
         var t = _now();
         lock (_gate) { _live.Add(ms, t); _session.Add(ms, t); }
+        Frame?.Invoke(ms);
     }
 
     /// <summary>Starts measuring. Returns the reason it could not, or null on success.</summary>
